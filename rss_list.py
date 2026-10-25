@@ -21,7 +21,9 @@ def fetch_episodes(url: str, user_agent: str = DEFAULT_UA) -> list[dict]:
     episodes = []
     for item in channel.findall("item"):
         title_el = item.find("title")
-        title = title_el.text.strip() if title_el is not None else "(no title)"
+        title = (title_el.text or "").strip() if title_el is not None else ""
+        if not title:
+            title = "(no title)"
 
         # エピソードの URL は <enclosure url="..."> または <link> から取得
         enclosure = item.find("enclosure")
@@ -29,7 +31,7 @@ def fetch_episodes(url: str, user_agent: str = DEFAULT_UA) -> list[dict]:
             ep_url = enclosure.get("url", "")
         else:
             link_el = item.find("link")
-            ep_url = link_el.text.strip() if link_el is not None else ""
+            ep_url = (link_el.text or "").strip() if link_el is not None else ""
 
         episodes.append({"title": title, "url": ep_url})
 
